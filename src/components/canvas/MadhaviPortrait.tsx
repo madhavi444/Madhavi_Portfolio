@@ -25,9 +25,9 @@ interface Props {
   label?: string;
 }
 
-export default function AitezazPortrait({
+export default function MadhaviPortrait({
   src = '/portrait/map',
-  label = 'Portrait of Aitezaz Sikandar',
+  label = 'Portrait of Madhavi Kshirsagar',
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);

@@ -9,7 +9,7 @@ export default function MarqueeStrip() {
   const track1Ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
-  const items = ['Full stack', 'React & Next.js', 'Fallbacks over error pages', 'Node & MongoDB', 'Real-time apps'];
+  const items = ['Full stack', 'Java & Spring Boot', 'React & React Native', 'MySQL', 'REST APIs'];
 
   useEffect(() => {
     if (reduced) return;
@@ -33,8 +33,12 @@ export default function MarqueeStrip() {
     const baseSpeed = 0.85;
     let pauseTarget = 1;
     let pauseFactor = 1;
-    const onEnter = () => { pauseTarget = 0; };
-    const onLeave = () => { pauseTarget = 1; };
+    const onEnter = () => {
+      pauseTarget = 0;
+    };
+    const onLeave = () => {
+      pauseTarget = 1;
+    };
     const host = track.parentElement?.parentElement;
     host?.addEventListener('pointerenter', onEnter);
     host?.addEventListener('pointerleave', onLeave);
@@ -113,10 +117,7 @@ export default function MarqueeStrip() {
       aria-hidden="true"
     >
       <div className="overflow-hidden bg-cream py-3">
-        <div
-          ref={track1Ref}
-          className="inline-flex items-center gap-0 whitespace-nowrap"
-        >
+        <div ref={track1Ref} className="inline-flex items-center gap-0 whitespace-nowrap">
           {Array.from({ length: 8 }).map((_, i) => (
             <span key={i} className="inline-flex items-center gap-6 pr-6">
               {items.map((item, idx) => (

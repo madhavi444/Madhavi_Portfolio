@@ -2,53 +2,54 @@ import { Metadata } from 'next';
 
 export const siteMetadata: Metadata = {
   title: {
-    default: 'Aitezaz Sikandar | Full Stack Developer',
-    template: '%s | Aitezaz Sikandar',
+    default: 'Madhavi Kshirsagar | Full Stack Developer',
+    template: '%s | Madhavi Kshirsagar',
   },
   description:
-    'Aitezaz Sikandar is a full-stack developer from Pakistan. He builds React, Next.js and MERN apps that keep working when a service fails.',
+    'Madhavi Kshirsagar is a full-stack developer from Maharashtra, India, building web and mobile apps with Java, Spring Boot, React, React Native and MySQL.',
   keywords: [
-    'Aitezaz Sikandar',
-    'Web Developer',
-    'Frontend Developer',
+    'Madhavi Kshirsagar',
     'Full Stack Developer',
-    'Next.js',
+    'Java Developer',
+    'Spring Boot',
     'React',
-    'JavaScript',
-    'MERN Stack',
+    'React Native',
+    'MySQL',
+    'Backend Developer',
+    'Software Engineer',
     'Portfolio',
   ],
   authors: [
     {
-      name: 'Aitezaz Sikandar Khan',
+      name: 'Madhavi Dinesh Kshirsagar',
     },
   ],
-  creator: 'Aitezaz Sikandar',
-  metadataBase: new URL('https://aitezazdev.vercel.app'),
+  creator: 'Madhavi Kshirsagar',
+  metadataBase: new URL('https://madhavikshirsagar.vercel.app'),
   alternates: {
     canonical: './',
   },
   openGraph: {
-    title: 'Aitezaz Sikandar | Full Stack Developer',
+    title: 'Madhavi Kshirsagar | Full Stack Developer',
     description:
-      'Full-stack developer from Pakistan. React, Next.js and MERN apps with real-time features, AI assistants and fallbacks built in.',
-    url: 'https://aitezazdev.vercel.app',
-    siteName: 'Aitezaz Sikandar Portfolio',
+      'Full-stack developer from Maharashtra, India. Java, Spring Boot, React and React Native apps, from the database to the mobile screen.',
+    url: 'https://madhavikshirsagar.vercel.app',
+    siteName: 'Madhavi Kshirsagar Portfolio',
     images: [
       {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Aitezaz Sikandar | Full Stack Developer',
+        alt: 'Madhavi Kshirsagar | Full Stack Developer',
       },
     ],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Aitezaz Sikandar | Full Stack Developer',
+    title: 'Madhavi Kshirsagar | Full Stack Developer',
     description:
-      'Full-stack developer from Pakistan. React, Next.js and MERN apps with real-time features, AI assistants and fallbacks built in.',
+      'Full-stack developer from Maharashtra, India. Java, Spring Boot, React and React Native apps, from the database to the mobile screen.',
     images: ['/og-image.png'],
   },
   robots: {
@@ -56,4 +57,3 @@ export const siteMetadata: Metadata = {
     follow: true,
   },
 };
-

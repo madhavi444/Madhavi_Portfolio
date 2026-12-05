@@ -1,5 +1,6 @@
 import ProjectDetails from '@/components/project/ProjectDetails';
 import { getProjectBySlug, getAllProjects } from '@/lib/projects';
+import { site } from '@/lib/site';
 import { notFound } from 'next/navigation';
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -17,13 +18,13 @@ export async function generateMetadata({ params }: PageProps) {
     title: project.title,
     description: project.description,
     openGraph: {
-      title: `${project.title} | Aitezaz Sikandar`,
+      title: `${project.title} | ${site.name}`,
       description: project.description,
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${project.title} | Aitezaz Sikandar`,
+      title: `${project.title} | ${site.name}`,
       description: project.description,
     },
   };

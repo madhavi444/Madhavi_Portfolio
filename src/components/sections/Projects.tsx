@@ -10,223 +10,8 @@ import { getAllProjects, Project } from '@/lib/projects';
 import { safeSessionStorage } from '@/utils/storage';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 
-const useHoverPreview = (containerRef?: React.RefObject<HTMLDivElement | null>) => {
-  const floatingRef = useRef<HTMLDivElement | null>(null);
-  const innerRef = useRef<HTMLDivElement | null>(null);
-  const imageContainerRef = useRef<HTMLDivElement | null>(null);
-  const imgXTo = useRef<any>(null);
-  const imgYTo = useRef<any>(null);
-  const mouse = useRef({ x: 0, y: 0 });
-  const delayedMouse = useRef({ x: 0, y: 0 });
-  const isHovering = useRef<boolean>(false);
-  const rafId = useRef<number | null>(null);
-  const dynamics = useRef({ rotation: 0, scale: 0, opacity: 0 });
-  const isVisibleRef = useRef<boolean>(false);
-
-  const setFloatingRef = useCallback((el: HTMLDivElement | null) => {
-    floatingRef.current = el;
-    if (!el) return;
-    gsap.set(el, {
-      xPercent: -50,
-      yPercent: -50,
-      x: -1000,
-      y: -1000,
-      scale: 0,
-      opacity: 0,
-      rotation: 0,
-      transformOrigin: 'center center',
-    });
-    el.style.visibility = 'hidden';
-  }, []);
-
-  const setInnerRef = useCallback((el: HTMLDivElement | null) => {
-    innerRef.current = el;
-  }, []);
-
-  const setImageContainerRef = useCallback((el: HTMLDivElement | null) => {
-    imageContainerRef.current = el;
-    if (!el) return;
-    imgXTo.current = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power2.out' });
-    imgYTo.current = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power2.out' });
-  }, []);
-
-  const tick = useCallback(() => {
-    if (!isVisibleRef.current) {
-      rafId.current = null;
-      return;
-    }
-
-    const m = mouse.current;
-    const d = dynamics.current;
-
-    const dx = m.x - delayedMouse.current.x;
-    const dy = m.y - delayedMouse.current.y;
-
-    delayedMouse.current.x += dx * 0.055;
-    delayedMouse.current.y += dy * 0.055;
-
-    const targetRot = isHovering.current ? gsap.utils.clamp(-9, 9, dx * 0.15) : 0;
-    d.rotation += (targetRot - d.rotation) * 0.08;
-
-    if (imageContainerRef.current && imgXTo.current && imgYTo.current) {
-      if (isHovering.current) {
-        imgXTo.current(gsap.utils.clamp(-14, 14, -dx * 0.25));
-        imgYTo.current(gsap.utils.clamp(-12, 12, -dy * 0.25));
-      } else {
-        imgXTo.current(0);
-        imgYTo.current(0);
-      }
-    }
-
-    const el = floatingRef.current;
-    if (el) {
-      if (d.opacity < 0.005) {
-        el.style.visibility = 'hidden';
-      } else {
-        if (el.style.visibility !== 'visible') el.style.visibility = 'visible';
-        gsap.set(el, {
-          x: delayedMouse.current.x,
-          y: delayedMouse.current.y,
-          scale: Math.max(d.scale, 0.0001),
-          opacity: d.opacity,
-          rotation: d.rotation,
-        });
-      }
-    }
-
-    if (!isHovering.current && d.opacity < 0.005 && Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) {
-      rafId.current = null;
-      return;
-    }
-
-    rafId.current = requestAnimationFrame(tick);
-  }, []);
-
-  const startLoop = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    if (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches) return;
-    if (!isVisibleRef.current) return;
-    if (rafId.current === null) {
-      rafId.current = requestAnimationFrame(tick);
-    }
-  }, [tick]);
-
-  const stopLoop = useCallback(() => {
-    if (rafId.current !== null) {
-      cancelAnimationFrame(rafId.current);
-      rafId.current = null;
-    }
-  }, []);
-
-  const forceHide = useCallback(() => {
-    isHovering.current = false;
-    dynamics.current.opacity = 0;
-    dynamics.current.scale = 0;
-    dynamics.current.rotation = 0;
-    stopLoop();
-    const el = floatingRef.current;
-    if (el) {
-      el.style.visibility = 'hidden';
-      gsap.set(el, { opacity: 0, scale: 0, rotation: 0 });
-    }
-  }, [stopLoop]);
-
-  useEffect(() => {
-    if (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches) return;
-
-    const container = containerRef?.current;
-    if (!container) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisibleRef.current = entry.isIntersecting;
-        if (entry.isIntersecting) {
-          if (isHovering.current || dynamics.current.opacity > 0.005) {
-            startLoop();
-          }
-        } else {
-          forceHide();
-        }
-      },
-      { threshold: 0.01 }
-    );
-
-    observer.observe(container);
-
-    return () => {
-      observer.disconnect();
-      forceHide();
-    };
-  }, [containerRef, startLoop, forceHide]);
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches) return;
-      mouse.current.x = e.clientX;
-      mouse.current.y = e.clientY;
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  const show = useCallback((clientX?: number, clientY?: number) => {
-    if (typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches)) return;
-    const el = floatingRef.current;
-    if (!el) return;
-
-    const targetX = clientX ?? mouse.current.x;
-    const targetY = clientY ?? mouse.current.y;
-
-    if (!isHovering.current) {
-      if (targetX !== 0 && targetY !== 0) {
-        delayedMouse.current.x = targetX;
-        delayedMouse.current.y = targetY;
-        gsap.set(el, { x: targetX, y: targetY });
-      }
-      isHovering.current = true;
-    }
-
-    gsap.to(dynamics.current, {
-      scale: 1,
-      opacity: 1,
-      duration: 0.45,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
-
-    startLoop();
-  }, [startLoop]);
-
-  const hide = useCallback(() => {
-    if (typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches)) return;
-    const el = floatingRef.current;
-    if (!el) return;
-
-    isHovering.current = false;
-    if (!isVisibleRef.current) {
-      forceHide();
-      return;
-    }
-    gsap.to(dynamics.current, {
-      scale: 0,
-      opacity: 0,
-      duration: 0.35,
-      ease: 'power3.inOut',
-      overwrite: 'auto',
-      onComplete: () => {
-        if (!isHovering.current && el) {
-          el.style.visibility = 'hidden';
-          gsap.set(el, { opacity: 0, scale: 0 });
-        }
-      },
-    });
-
-    startLoop();
-  }, [startLoop, forceHide]);
-
-  return { setFloatingRef, setInnerRef, setImageContainerRef, show, hide, forceHide, isHovering, mouse };
-};
+const canHover = () =>
+  typeof window !== 'undefined' && window.matchMedia('(any-hover: hover)').matches;
 
 interface MobileSnapProjectsProps {
   projects: Project[];
@@ -268,9 +53,15 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
 
           tl.to(card, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 0);
           if (imgWrap) {
-            tl.to(imgWrap, {
-              clipPath: 'inset(0% 0 0 0 round 14px)', duration: 0.9, ease: 'power4.inOut',
-            }, 0.1);
+            tl.to(
+              imgWrap,
+              {
+                clipPath: 'inset(0% 0 0 0 round 14px)',
+                duration: 0.9,
+                ease: 'power4.inOut',
+              },
+              0.1,
+            );
           }
           if (img) {
             tl.to(img, { scale: 1, duration: 1.1, ease: 'power3.out' }, 0.1);
@@ -279,7 +70,11 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
             tl.to(num, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.42);
           }
           if (tags.length) {
-            tl.to(tags, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.07 }, 0.55);
+            tl.to(
+              tags,
+              { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.07 },
+              0.55,
+            );
           }
           if (title) {
             tl.to(title, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 0.62);
@@ -318,7 +113,12 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
                 <span
                   key={t}
                   className="mc-tag shrink-0 font-mono uppercase tracking-widest px-2.5 py-1 rounded-full"
-                  style={{ fontSize: 11, background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.85)', border: '1px solid rgba(255,255,255,0.15)' }}
+                  style={{
+                    fontSize: 11,
+                    background: 'rgba(255,255,255,0.08)',
+                    color: 'rgba(255,255,255,0.85)',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                  }}
                 >
                   {t}
                 </span>
@@ -328,7 +128,10 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
           const arrow = (
             <span
               className="mc-cta reveal-hide flex shrink-0 items-center justify-center w-9 h-9 rounded-full text-ink text-sm"
-              style={{ background: 'var(--color-accent)', boxShadow: '0 0 16px rgba(255, 77, 46, 0.3)' }}
+              style={{
+                background: 'var(--color-accent)',
+                boxShadow: '0 0 16px rgba(255, 77, 46, 0.3)',
+              }}
               aria-hidden="true"
             >
               →
@@ -340,18 +143,29 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
               href={`/projects/${project.slug}`}
               onTouchStart={() => router.prefetch(`/projects/${project.slug}`)}
               onClick={() => {
-                const scrollY = window.__lenis ? Math.round(window.__lenis.scroll) : Math.round(window.scrollY);
+                const scrollY = window.__lenis
+                  ? Math.round(window.__lenis.scroll)
+                  : Math.round(window.scrollY);
                 safeSessionStorage.setItem('projects-scroll', scrollY.toString());
                 safeSessionStorage.setItem('previous-project-url', window.location.pathname);
               }}
-              ref={(el) => { cardRefs.current[index] = el; }}
+              ref={(el) => {
+                cardRefs.current[index] = el;
+              }}
               className="sticky overflow-hidden rounded-3xl block no-underline text-inherit"
-              style={{ top: 84 + index * 12, background: 'var(--color-surface-card)', boxShadow: '0 -10px 30px rgba(0,0,0,0.28)' }}
+              style={{
+                top: 84 + index * 12,
+                background: 'var(--color-surface-card)',
+                boxShadow: '0 -10px 30px rgba(0,0,0,0.28)',
+              }}
             >
               {featured ? (
                 <>
                   <div className="p-3 pb-0">
-                    <div className="mc-img-wrap reveal-clip relative overflow-hidden rounded-2xl" style={{ aspectRatio: '16 / 10' }}>
+                    <div
+                      className="mc-img-wrap reveal-clip relative overflow-hidden rounded-2xl"
+                      style={{ aspectRatio: '16 / 10' }}
+                    >
                       <Image
                         src={project.hoverImage || project.images[0]}
                         alt={project.title}
@@ -360,7 +174,13 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
                         className="mc-img object-cover object-top"
                         style={{ filter: 'brightness(0.94)' }}
                       />
-                      <div className="absolute inset-0 pointer-events-none" style={{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)', borderRadius: 16 }} />
+                      <div
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)',
+                          borderRadius: 16,
+                        }}
+                      />
                       <span className="mc-num absolute left-3 top-3 font-mono text-[11px] tracking-widest px-2.5 py-1 rounded-full bg-black/60 text-white/90 backdrop-blur-sm">
                         {num}
                       </span>
@@ -368,18 +188,29 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
                   </div>
                   <div className="px-5 pt-4 pb-5 text-left">
                     <div className="flex items-start justify-between gap-4 mb-2">
-                      <h3 className="mc-title font-semibold leading-[1.05] text-white" style={{ fontSize: 'clamp(1.3rem, 5.5vw, 1.9rem)', letterSpacing: '-0.025em' }}>
+                      <h3
+                        className="mc-title font-semibold leading-[1.05] text-white"
+                        style={{
+                          fontSize: 'clamp(1.3rem, 5.5vw, 1.9rem)',
+                          letterSpacing: '-0.025em',
+                        }}
+                      >
                         {project.title}
                       </h3>
                       {arrow}
                     </div>
-                    <p className="mc-desc text-[13.5px] leading-relaxed text-white/65 line-clamp-3 mb-3">{project.description}</p>
+                    <p className="mc-desc text-[13.5px] leading-relaxed text-white/65 line-clamp-3 mb-3">
+                      {project.description}
+                    </p>
                     {tags}
                   </div>
                 </>
               ) : (
                 <div className="flex items-center gap-3.5 p-3">
-                  <div className="mc-img-wrap reveal-clip relative shrink-0 overflow-hidden rounded-xl" style={{ width: 104, height: 78 }}>
+                  <div
+                    className="mc-img-wrap reveal-clip relative shrink-0 overflow-hidden rounded-xl"
+                    style={{ width: 104, height: 78 }}
+                  >
                     <Image
                       src={project.hoverImage || project.images[0]}
                       alt={project.title}
@@ -388,11 +219,25 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
                       className="mc-img object-cover object-top"
                       style={{ filter: 'brightness(0.94)' }}
                     />
-                    <div className="absolute inset-0 pointer-events-none" style={{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)', borderRadius: 12 }} />
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)',
+                        borderRadius: 12,
+                      }}
+                    />
                   </div>
                   <div className="min-w-0 flex-1 text-left">
-                    <span className="mc-num block font-mono text-[11px] tracking-widest text-white/55 mb-1">{num}</span>
-                    <h3 className="mc-title font-semibold leading-[1.1] text-white mb-2" style={{ fontSize: 'clamp(1.05rem, 4.6vw, 1.3rem)', letterSpacing: '-0.02em' }}>
+                    <span className="mc-num block font-mono text-[11px] tracking-widest text-white/55 mb-1">
+                      {num}
+                    </span>
+                    <h3
+                      className="mc-title font-semibold leading-[1.1] text-white mb-2"
+                      style={{
+                        fontSize: 'clamp(1.05rem, 4.6vw, 1.3rem)',
+                        letterSpacing: '-0.02em',
+                      }}
+                    >
                       {project.title}
                     </h3>
                     {tags}
@@ -412,19 +257,18 @@ export default function ProjectsPage() {
   const router = useRouter();
   const projects = getAllProjects();
   const containerRef = useRef<HTMLDivElement>(null);
-  const sliderReelRef = useRef<HTMLDivElement>(null);
   const activeIndexRef = useRef<number>(-1);
+  const mouse = useRef({ x: 0, y: 0 });
   const reduced = useReducedMotion();
 
-  const {
-    setFloatingRef,
-    setInnerRef,
-    setImageContainerRef,
-    show,
-    hide,
-    forceHide,
-    mouse,
-  } = useHoverPreview(containerRef);
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      mouse.current.x = e.clientX;
+      mouse.current.y = e.clientY;
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
 
   useGSAP(
     () => {
@@ -435,9 +279,23 @@ export default function ProjectsPage() {
         const rect = row.getBoundingClientRect();
         const alreadyVisible = rect.top < window.innerHeight * 0.95;
         if (alreadyVisible) {
-          gsap.fromTo(row, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: index * 0.08, ease: 'power3.out' });
+          gsap.fromTo(
+            row,
+            { y: 30, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.6, delay: index * 0.08, ease: 'power3.out' },
+          );
         } else {
-          gsap.fromTo(row, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: row, start: 'top 92%', once: true } });
+          gsap.fromTo(
+            row,
+            { y: 40, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.7,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: row, start: 'top 92%', once: true },
+            },
+          );
         }
       });
     },
@@ -445,18 +303,11 @@ export default function ProjectsPage() {
   );
 
   const activateRow = useCallback(
-    (index: number, clientX?: number, clientY?: number) => {
-      if (
-        typeof window !== 'undefined' &&
-        (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches)
-      )
-        return;
+    (index: number) => {
+      if (!canHover()) return;
       if (!containerRef.current) return;
 
-      if (activeIndexRef.current === index) {
-        show(clientX, clientY);
-        return;
-      }
+      if (activeIndexRef.current === index) return;
       activeIndexRef.current = index;
 
       router.prefetch(`/projects/${projects[index]?.slug || ''}`);
@@ -466,62 +317,43 @@ export default function ProjectsPage() {
         const line = row.querySelector('.hover-line-ref');
         const titleOverlay = row.querySelector('.title-reveal-overlay') as HTMLElement | null;
         if (idx === index) {
-          if (line) gsap.to(line, { width: '100%', duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+          if (line)
+            gsap.to(line, { width: '100%', duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
           if (titleOverlay) titleOverlay.style.clipPath = 'inset(0 0% 0 0)';
         } else {
-          if (line) gsap.to(line, { width: '0%', duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+          if (line)
+            gsap.to(line, { width: '0%', duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
           if (titleOverlay) titleOverlay.style.clipPath = 'inset(0 100% 0 0)';
         }
       });
-
-      if (sliderReelRef.current) {
-        gsap.to(sliderReelRef.current, {
-          yPercent: -index * 100,
-          duration: 0.55,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
-
-      show(clientX, clientY);
     },
-    [projects, router, show],
+    [projects, router],
   );
 
-  const deactivateAll = useCallback(
-    (immediate = false) => {
-      activeIndexRef.current = -1;
-      if (containerRef.current) {
-        const lines = containerRef.current.querySelectorAll('.hover-line-ref');
-        lines.forEach((line) => gsap.to(line, { width: '0%', duration: 0.25, ease: 'power2.out', overwrite: 'auto' }));
-        const overlays = containerRef.current.querySelectorAll('.title-reveal-overlay');
-        overlays.forEach((ov) => {
-          (ov as HTMLElement).style.clipPath = 'inset(0 100% 0 0)';
-        });
-      }
-      if (immediate) {
-        forceHide();
-      } else {
-        hide();
-      }
-    },
-    [hide, forceHide],
-  );
+  const deactivateAll = useCallback(() => {
+    activeIndexRef.current = -1;
+    if (!containerRef.current) return;
+    const lines = containerRef.current.querySelectorAll('.hover-line-ref');
+    lines.forEach((line) =>
+      gsap.to(line, { width: '0%', duration: 0.25, ease: 'power2.out', overwrite: 'auto' }),
+    );
+    const overlays = containerRef.current.querySelectorAll('.title-reveal-overlay');
+    overlays.forEach((ov) => {
+      (ov as HTMLElement).style.clipPath = 'inset(0 100% 0 0)';
+    });
+  }, []);
 
   useEffect(() => {
     const handleCheckScroll = () => {
-      if (
-        typeof window !== 'undefined' &&
-        (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches)
-      )
-        return;
+      if (!canHover()) return;
       if (!containerRef.current) return;
       const mx = mouse.current.x;
       const my = mouse.current.y;
       if (mx === 0 && my === 0) return;
 
       const containerRect = containerRef.current.getBoundingClientRect();
-      const isContainerOutOfView = containerRect.bottom <= 0 || containerRect.top >= window.innerHeight;
+      const isContainerOutOfView =
+        containerRect.bottom <= 0 || containerRect.top >= window.innerHeight;
       if (
         isContainerOutOfView ||
         my < containerRect.top ||
@@ -530,7 +362,7 @@ export default function ProjectsPage() {
         mx > containerRect.right
       ) {
         if (activeIndexRef.current !== -1 || isContainerOutOfView) {
-          deactivateAll(isContainerOutOfView);
+          deactivateAll();
         }
         return;
       }
@@ -545,14 +377,14 @@ export default function ProjectsPage() {
       });
 
       if (foundIndex !== -1) {
-        activateRow(foundIndex, mx, my);
+        activateRow(foundIndex);
       } else if (activeIndexRef.current !== -1) {
         deactivateAll();
       }
     };
 
     const handleWindowLeave = () => {
-      deactivateAll(true);
+      deactivateAll();
     };
 
     window.addEventListener('scroll', handleCheckScroll, { passive: true });
@@ -571,7 +403,7 @@ export default function ProjectsPage() {
         lenis.off('scroll', handleCheckScroll);
       }
     };
-  }, [activateRow, deactivateAll, mouse]);
+  }, [activateRow, deactivateAll]);
 
   const handleTableMouseLeave = () => {
     deactivateAll();
@@ -581,10 +413,12 @@ export default function ProjectsPage() {
     const row = e.currentTarget;
     const line = row.querySelector('.hover-line-ref');
     if (line) gsap.to(line, { width: '100%', duration: 0.15, ease: 'power2.out' });
-    gsap.to(row, { backgroundColor: 'rgba(255, 77, 46, 0.08)', duration: 0.15, ease: 'power2.out' });
-    const scrollY = window.__lenis
-      ? Math.round(window.__lenis.scroll)
-      : Math.round(window.scrollY);
+    gsap.to(row, {
+      backgroundColor: 'rgba(255, 77, 46, 0.08)',
+      duration: 0.15,
+      ease: 'power2.out',
+    });
+    const scrollY = window.__lenis ? Math.round(window.__lenis.scroll) : Math.round(window.scrollY);
     safeSessionStorage.setItem('projects-scroll', scrollY.toString());
     safeSessionStorage.setItem('previous-project-url', window.location.pathname);
   };
@@ -615,7 +449,11 @@ export default function ProjectsPage() {
               onMouseEnter={(e) => {
                 mouse.current.x = e.clientX;
                 mouse.current.y = e.clientY;
-                activateRow(index, e.clientX, e.clientY);
+                activateRow(index);
+              }}
+              onMouseMove={(e) => {
+                mouse.current.x = e.clientX;
+                mouse.current.y = e.clientY;
               }}
               data-cursor="view"
               onClick={handleRowClick}
@@ -646,7 +484,10 @@ export default function ProjectsPage() {
 
                 <div className="mt-3 flex flex-wrap gap-2 opacity-0 translate-y-2 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out">
                   {project.tech.map((t) => (
-                    <span key={t} className="px-3 py-1 rounded-full bg-transparent border border-gray-300 text-warm text-xs font-medium">
+                    <span
+                      key={t}
+                      className="px-3 py-1 rounded-full bg-transparent border border-gray-300 text-warm text-xs font-medium"
+                    >
                       {t}
                     </span>
                   ))}
@@ -665,57 +506,6 @@ export default function ProjectsPage() {
               <div className="absolute bottom-0 left-0 h-[2px] bg-accent w-0 hover-line-ref pointer-events-none" />
             </Link>
           ))}
-        </div>
-
-        <div
-          ref={setFloatingRef}
-          className="floating-preview-ref fixed pointer-events-none z-[100]"
-          style={{
-            top: 0,
-            left: 0,
-            willChange: 'transform, opacity',
-          }}
-        >
-          <div
-            ref={setInnerRef}
-            className="w-[420px] xl:w-[460px] rounded-2xl overflow-hidden shadow-2xl bg-surface-mid"
-            style={{
-              aspectRatio: '16 / 10',
-              willChange: 'transform',
-              boxShadow: '0 25px 60px -12px rgba(0, 0, 0, 0.4), 0 10px 20px -8px rgba(0, 0, 0, 0.22)',
-            }}
-          >
-            <div
-              ref={setImageContainerRef}
-              className="w-full h-full relative overflow-hidden"
-              style={{ willChange: 'transform', transform: 'scale(1.12)' }}
-            >
-              <div
-                ref={sliderReelRef}
-                className="w-full h-full relative"
-                style={{ willChange: 'transform', transform: 'translateY(0%)' }}
-              >
-                {projects.map((project, idx) => {
-                  const imgUrl = project.hoverImage || project.images[0];
-                  return (
-                    <div
-                      key={project.id}
-                      className="w-full h-full absolute inset-0 overflow-hidden"
-                      style={{ top: `${idx * 100}%` }}
-                    >
-                      <Image
-                        src={imgUrl}
-                        alt={project.title}
-                        fill
-                        sizes="480px"
-                        className="object-cover object-top"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 

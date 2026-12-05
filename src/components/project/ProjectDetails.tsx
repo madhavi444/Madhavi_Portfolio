@@ -35,12 +35,12 @@ export default function ProjectDetails({ project }: { project: Project }) {
           ease: EASE.outQuart,
           stagger: 0.08,
           delay: 0.15,
-        }
+        },
       );
 
       return () => split.revert();
     },
-    { scope: rootRef, dependencies: [project.slug] }
+    { scope: rootRef, dependencies: [project.slug] },
   );
 
   const scrollToTop = () => {
@@ -53,7 +53,10 @@ export default function ProjectDetails({ project }: { project: Project }) {
   };
 
   return (
-    <section ref={rootRef} className="min-h-screen bg-surface-base text-white px-4 sm:px-8 md:px-12 lg:px-16 py-8 sm:py-12 md:py-20 relative overflow-x-clip">
+    <section
+      ref={rootRef}
+      className="min-h-screen bg-surface-base text-white px-4 sm:px-8 md:px-12 lg:px-16 py-8 sm:py-12 md:py-20 relative overflow-x-clip"
+    >
       <div className="max-w-6xl mx-auto">
         <div className="mb-8 sm:mb-12 md:mb-16">
           <Link
@@ -67,7 +70,7 @@ export default function ProjectDetails({ project }: { project: Project }) {
           </Link>
         </div>
 
-        <header className="mb-8 sm:mb-12 md:mb-16">
+        <header className="mb-10 sm:mb-14 md:mb-20">
           <h1
             ref={titleRef}
             aria-label={project.title}
@@ -129,32 +132,6 @@ export default function ProjectDetails({ project }: { project: Project }) {
             </div>
           )}
         </header>
-
-        {project.images && project.images.length > 0 && (
-          <div className="mb-10 sm:mb-14 md:mb-20">
-            <div className="relative">
-              <div aria-hidden="true" className="absolute -inset-x-3 sm:-inset-x-6 -inset-y-8 sm:-inset-y-10 -z-10 rounded-[3rem] bg-accent/20 blur-3xl opacity-60" />
-              <div className="rounded-[1.25rem] sm:rounded-[1.75rem] overflow-hidden border border-white/10 bg-surface-card shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
-                <div className="flex items-center gap-2 px-4 py-3 bg-surface-float border-b border-white/[0.06]">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
-                  <span className="ml-3 flex-1 max-w-xs truncate rounded-full bg-black/30 px-3 py-1 text-center font-mono text-[11px] text-muted">{project.liveUrl ? new URL(project.liveUrl).host : project.title}</span>
-                </div>
-                <div className="relative w-full aspect-[1919/923] overflow-hidden">
-                  <Image
-                    src={project.images[0]}
-                    alt={`${project.title} preview`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 1200px"
-                    priority
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         <div className="flex flex-col md:grid md:grid-cols-12 gap-2 sm:gap-3 md:gap-8 mb-8 sm:mb-12 md:mb-20">
           <div className="md:col-span-10">
@@ -238,7 +215,8 @@ export default function ProjectDetails({ project }: { project: Project }) {
                   <figcaption className="mt-2.5 flex items-center justify-between font-mono text-[11px] sm:text-[11px] uppercase tracking-widest text-muted">
                     <span>{project.title}</span>
                     <span>
-                      {String(actualIdx + 1).padStart(2, '0')} / {String(project.images.length).padStart(2, '0')}
+                      {String(actualIdx + 1).padStart(2, '0')} /{' '}
+                      {String(project.images.length).padStart(2, '0')}
                     </span>
                   </figcaption>
                 </figure>
@@ -248,7 +226,9 @@ export default function ProjectDetails({ project }: { project: Project }) {
         )}
 
         <div className="mb-12 sm:mb-16 md:mb-20">
-          <p className="font-mono text-xs uppercase tracking-widest text-warm-light mb-3 sm:mb-5">Built with</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-warm-light mb-3 sm:mb-5">
+            Built with
+          </p>
           <div className="flex flex-wrap gap-2">
             {project.tech?.map((t) => (
               <span
@@ -261,14 +241,19 @@ export default function ProjectDetails({ project }: { project: Project }) {
           </div>
         </div>
 
-        <nav aria-label="Project navigation" className="grid grid-cols-1 md:grid-cols-2 border-t border-white/[0.08] mb-12 sm:mb-16">
+        <nav
+          aria-label="Project navigation"
+          className="grid grid-cols-1 md:grid-cols-2 border-t border-white/[0.08] mb-12 sm:mb-16"
+        >
           {prev && (
             <Link
               href={`/projects/${prev.slug}`}
               className="group py-6 sm:py-10 md:py-14 md:pr-10 border-b md:border-b-0 md:border-r border-white/[0.08] no-underline"
             >
               <p className="font-mono text-[11px] sm:text-[11px] uppercase tracking-widest text-muted mb-2 sm:mb-3 flex items-center gap-2">
-                <span className="inline-block transition-transform duration-300 group-hover:-translate-x-1.5">←</span>
+                <span className="inline-block transition-transform duration-300 group-hover:-translate-x-1.5">
+                  ←
+                </span>
                 Previous
               </p>
               <p className="font-display font-semibold tracking-[-0.035em] leading-[1.05] text-[clamp(1.4rem,3.5vw,2.8rem)] text-light/60 group-hover:text-accent transition-colors duration-400">
@@ -285,7 +270,9 @@ export default function ProjectDetails({ project }: { project: Project }) {
             >
               <p className="font-mono text-[11px] sm:text-[11px] uppercase tracking-widest text-muted mb-2 sm:mb-3 flex items-center justify-end gap-2">
                 Next
-                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>
+                <span className="inline-block transition-transform duration-300 group-hover:translate-x-1.5">
+                  →
+                </span>
               </p>
               <p className="font-display font-semibold tracking-[-0.035em] leading-[1.05] text-[clamp(1.4rem,3.5vw,2.8rem)] text-light/60 group-hover:text-accent transition-colors duration-400">
                 {next.title}

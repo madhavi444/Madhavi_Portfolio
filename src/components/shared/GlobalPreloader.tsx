@@ -43,7 +43,10 @@ interface Ember {
 
 function curvePoint(a: Pt, c: Pt, b: Pt, t: number): Pt {
   const u = 1 - t;
-  return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y };
+  return {
+    x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+    y: u * u * a.y + 2 * u * t * c.y + t * t * b.y,
+  };
 }
 
 export default function GlobalPreloader({ onReveal, onComplete, quick = false }: Props) {
@@ -79,7 +82,9 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
     setSoundOn(next);
     if (next && !audioRef.current) {
       try {
-        const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const Ctor =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         audioRef.current = new Ctor();
       } catch {}
     }
@@ -144,7 +149,9 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
     const textEls = Array.from(root.querySelectorAll<HTMLElement>('.ld-text'));
     const barEls = Array.from(root.querySelectorAll<HTMLElement>('.ld-bar'));
     const fxState = fx.current;
-    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('pl')));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.documentElement.classList.remove('pl')),
+    );
     const startedAt = performance.now();
     let fontsReady = false;
     let loaded = document.readyState === 'complete';
@@ -212,7 +219,14 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
       }
     };
 
-    const strokeBlade = (head: number, maxW: number, fill: string, blur: number, shadow: string, alpha: number) => {
+    const strokeBlade = (
+      head: number,
+      maxW: number,
+      fill: string,
+      blur: number,
+      shadow: string,
+      alpha: number,
+    ) => {
       const N = 36;
       const steps = Math.max(2, Math.ceil(N * head));
       const left: Pt[] = [];
@@ -227,7 +241,10 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
         const l = Math.hypot(tx, ty) || 1;
         tx /= l;
         ty /= l;
-        const w = maxW * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.7) * (0.35 + 0.65 * (i / steps));
+        const w =
+          maxW *
+          Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.7) *
+          (0.35 + 0.65 * (i / steps));
         left.push({ x: p.x - ty * (w / 2), y: p.y + tx * (w / 2) });
         right.push({ x: p.x + ty * (w / 2), y: p.y - tx * (w / 2) });
       }
@@ -297,7 +314,12 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
 
       if (armed && s.boltA > 0.01 && s.boltT > lastHead && s.boltT < 0.995) {
         const steps = Math.max(1, Math.round((s.boltT - lastHead) / 0.04));
-        for (let i = 1; i <= steps; i++) throwSparks(curvePoint(slashA, slashC, slashB, lastHead + ((s.boltT - lastHead) * i) / steps), small ? 1 : 2, 0.8);
+        for (let i = 1; i <= steps; i++)
+          throwSparks(
+            curvePoint(slashA, slashC, slashB, lastHead + ((s.boltT - lastHead) * i) / steps),
+            small ? 1 : 2,
+            0.8,
+          );
       }
       lastHead = s.boltT;
 
@@ -317,7 +339,14 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
         const w = Math.max(0.0001, s.cutW);
         const k = s.boltA;
         strokeBlade(s.boltT, (small ? 34 : 54) * w, 'rgba(255,84,48,0.22)', 0, 'rgba(0,0,0,0)', k);
-        strokeBlade(s.boltT, (small ? 12 : 18) * w, 'rgba(255,150,100,0.85)', 30, 'rgba(255,90,50,0.9)', k);
+        strokeBlade(
+          s.boltT,
+          (small ? 12 : 18) * w,
+          'rgba(255,150,100,0.85)',
+          30,
+          'rgba(255,90,50,0.9)',
+          k,
+        );
         strokeBlade(s.boltT, (small ? 4 : 6) * w + 1.4, '#ffffff', 10, 'rgba(255,230,210,1)', k);
         ctx.globalAlpha = 1;
         ctx.shadowBlur = 0;
@@ -364,8 +393,30 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
       onCompleteRef.current?.();
     };
 
-    gsap.fromTo(textEls, { opacity: 0, y: 10, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: quick ? 0.7 : 1.2, ease: 'power3.out', delay: quick ? 0.05 : 0.15 });
-    if (glowRef.current) gsap.fromTo(glowRef.current, { opacity: 0, yPercent: 14 }, { opacity: 1, yPercent: 0, duration: quick ? 0.8 : 3, ease: 'power2.out', delay: quick ? 0 : 0.2 });
+    gsap.fromTo(
+      textEls,
+      { opacity: 0, y: 10, filter: 'blur(8px)' },
+      {
+        opacity: 1,
+        y: 0,
+        filter: 'blur(0px)',
+        duration: quick ? 0.7 : 1.2,
+        ease: 'power3.out',
+        delay: quick ? 0.05 : 0.15,
+      },
+    );
+    if (glowRef.current)
+      gsap.fromTo(
+        glowRef.current,
+        { opacity: 0, yPercent: 14 },
+        {
+          opacity: 1,
+          yPercent: 0,
+          duration: quick ? 0.8 : 3,
+          ease: 'power2.out',
+          delay: quick ? 0 : 0.2,
+        },
+      );
 
     const tlRefs: gsap.core.Timeline[] = [];
     strikeRef.current = () => {
@@ -411,12 +462,21 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
       const tl = gsap.timeline();
       tlRefs.push(tl);
 
-      tl.to(textEls, { opacity: quick ? 0 : 0.35, duration: quick ? 0.12 : 0.7, ease: 'power2.out' }, 0)
+      tl.to(
+        textEls,
+        { opacity: quick ? 0 : 0.35, duration: quick ? 0.12 : 0.7, ease: 'power2.out' },
+        0,
+      )
         .to(hudRef.current, { opacity: 0, duration: 0.25, ease: 'power2.out' }, 0)
         .to(fx.current, { speed: 0.05, duration: quick ? 0.45 : 0.9, ease: 'power3.out' }, 0)
         .to(vignetteRef.current, { opacity: 1, duration: stillness, ease: 'power2.in' }, 0)
         .to(wrap, { scale: 1.025, duration: stillness + 0.2, ease: 'power1.out' }, 0);
-      if (!quick) tl.to(fx.current, { glint: 1, duration: 0.3, ease: 'power2.out' }, 0.2).to(fx.current, { glint: 0, duration: 0.45, ease: 'power2.in' }, 0.55);
+      if (!quick)
+        tl.to(fx.current, { glint: 1, duration: 0.3, ease: 'power2.out' }, 0.2).to(
+          fx.current,
+          { glint: 0, duration: 0.45, ease: 'power2.in' },
+          0.55,
+        );
 
       const t0 = stillness;
       const tR = t0 + sweep;
@@ -425,7 +485,12 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
         .to(fx.current, { boltT: 1, duration: sweep, ease: 'power2.in' }, t0)
         .to(textEls, { opacity: 1, duration: 0.05, ease: 'none' }, tR)
         .to(textEls, { opacity: 0.55, duration: 0.6, ease: 'power2.out' }, tR + 0.08)
-        .fromTo(flashRef.current, { opacity: 0 }, { opacity: 0.32, duration: 0.04, ease: 'none' }, tR)
+        .fromTo(
+          flashRef.current,
+          { opacity: 0 },
+          { opacity: 0.32, duration: 0.04, ease: 'none' },
+          tR,
+        )
         .to(flashRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out' }, tR + 0.05)
         .to(fx.current, { lit: 1, duration: 0.04, ease: 'none' }, tR)
         .to(fx.current, { lit: 0, duration: 0.9, ease: 'power2.out' }, tR + 0.06)
@@ -442,10 +507,16 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
           tR + 0.02,
         )
         .to(fx.current, { cutW: 0.1, duration: quick ? 0.2 : 0.7, ease: 'power3.out' }, tR);
-      if (!quick && glowRef.current) tl.to(glowRef.current, { opacity: 1.5, scale: 1.1, duration: 0.2 }, tR).to(glowRef.current, { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' }, tR + 0.2);
+      if (!quick && glowRef.current)
+        tl.to(glowRef.current, { opacity: 1.5, scale: 1.1, duration: 0.2 }, tR).to(
+          glowRef.current,
+          { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' },
+          tR + 0.2,
+        );
       tl.add(() => {
         const n = small ? 20 : 44;
-        for (let i = 0; i < n; i++) throwSparks(curvePoint(slashA, slashC, slashB, Math.random()), 1, 1.1);
+        for (let i = 0; i < n; i++)
+          throwSparks(curvePoint(slashA, slashC, slashB, Math.random()), 1, 1.1);
       }, tR);
 
       const tCut = tR + (quick ? 0.17 : 1.05);
@@ -455,8 +526,28 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
         .to(seam, { opacity: 0, duration: quick ? 0.8 : 1.4, ease: 'power2.out' }, tCut + 0.08)
         .to(vignetteRef.current, { opacity: 0, duration: 0.6 }, tCut)
         .to(glowRef.current, { opacity: 0, duration: 0.8, ease: 'power2.in' }, tCut)
-        .to(A, { x: ax, y: ay, rotation: -2, duration: quick ? 0.9 : 1.5, ease: quick ? 'power4.in' : 'power3.inOut' }, tCut + (quick ? 0 : 0.05))
-        .to(B, { x: -ax, y: -ay, rotation: 2, duration: quick ? 0.9 : 1.5, ease: quick ? 'power4.in' : 'power3.inOut' }, tCut + (quick ? 0 : 0.05))
+        .to(
+          A,
+          {
+            x: ax,
+            y: ay,
+            rotation: -2,
+            duration: quick ? 0.9 : 1.5,
+            ease: quick ? 'power4.in' : 'power3.inOut',
+          },
+          tCut + (quick ? 0 : 0.05),
+        )
+        .to(
+          B,
+          {
+            x: -ax,
+            y: -ay,
+            rotation: 2,
+            duration: quick ? 0.9 : 1.5,
+            ease: quick ? 'power4.in' : 'power3.inOut',
+          },
+          tCut + (quick ? 0 : 0.05),
+        )
         .to(wrap, { scale: 1, duration: 0.6, ease: 'power2.out' }, tCut)
         .add(finish, tCut + (quick ? 0.95 : 1.65));
     };
@@ -473,15 +564,21 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
   }, [quick]);
 
   const wordmark = (
-    <div aria-hidden="true" className="ld-text absolute inset-0 flex flex-col items-center justify-center gap-6 pointer-events-none opacity-0">
+    <div
+      aria-hidden="true"
+      className="ld-text absolute inset-0 flex flex-col items-center justify-center gap-6 pointer-events-none opacity-0"
+    >
       <p className="flex items-baseline gap-[0.45em] text-3xl sm:text-5xl text-cream/90 leading-none">
-        <span className="font-sans font-semibold tracking-tight">Aitezaz</span>
+        <span className="font-sans font-semibold tracking-tight">Madhavi</span>
         <span className="italic font-normal" style={{ fontFamily: 'var(--font-fraunces), serif' }}>
-          Sikandar
+          Kshirsagar
         </span>
       </p>
       <div className="h-px w-36 sm:w-56 bg-cream/15 overflow-hidden">
-        <div className="ld-bar h-full w-full origin-left bg-cream/80" style={{ transform: 'scaleX(0)' }} />
+        <div
+          className="ld-bar h-full w-full origin-left bg-cream/80"
+          style={{ transform: 'scaleX(0)' }}
+        />
       </div>
     </div>
   );
@@ -495,10 +592,18 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
       className="fixed inset-0 z-[99999] cursor-wait text-cream select-none pointer-events-auto overflow-hidden"
     >
       <div ref={wrapRef} className="absolute inset-0" style={{ willChange: 'transform' }}>
-        <div ref={panelARef} className="absolute inset-0" style={{ backgroundImage: SKY, backgroundColor: BG, willChange: 'transform' }}>
+        <div
+          ref={panelARef}
+          className="absolute inset-0"
+          style={{ backgroundImage: SKY, backgroundColor: BG, willChange: 'transform' }}
+        >
           {wordmark}
         </div>
-        <div ref={panelBRef} className="absolute inset-0" style={{ backgroundImage: SKY, backgroundColor: BG, willChange: 'transform' }}>
+        <div
+          ref={panelBRef}
+          className="absolute inset-0"
+          style={{ backgroundImage: SKY, backgroundColor: BG, willChange: 'transform' }}
+        >
           {wordmark}
         </div>
 
@@ -506,25 +611,45 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
           ref={glowRef}
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 h-[70%] pointer-events-none opacity-0"
-          style={{ background: 'radial-gradient(60% 80% at 50% 118%, rgba(255,77,46,0.34) 0%, rgba(255,77,46,0.12) 40%, transparent 72%)', transformOrigin: '50% 100%' }}
+          style={{
+            background:
+              'radial-gradient(60% 80% at 50% 118%, rgba(255,77,46,0.34) 0%, rgba(255,77,46,0.12) 40%, transparent 72%)',
+            transformOrigin: '50% 100%',
+          }}
         />
 
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0" />
 
-        <svg aria-hidden="true" className="absolute inset-0 h-full w-full pointer-events-none overflow-visible" style={{ mixBlendMode: 'screen' }}>
+        <svg
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full pointer-events-none overflow-visible"
+          style={{ mixBlendMode: 'screen' }}
+        >
           <defs>
             <filter id="seam-glow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="5" />
             </filter>
           </defs>
-          <line ref={seamRef} x1="0" y1="0" x2="0" y2="0" stroke="#FF5A36" strokeWidth="12" filter="url(#seam-glow)" opacity="0" />
+          <line
+            ref={seamRef}
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="0"
+            stroke="#FF5A36"
+            strokeWidth="12"
+            filter="url(#seam-glow)"
+            opacity="0"
+          />
         </svg>
 
         <div
           ref={vignetteRef}
           aria-hidden="true"
           className="absolute inset-0 pointer-events-none opacity-0"
-          style={{ background: 'radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.8) 100%)' }}
+          style={{
+            background: 'radial-gradient(ellipse at center, transparent 38%, rgba(0,0,0,0.8) 100%)',
+          }}
         />
       </div>
 
@@ -532,7 +657,9 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
         ref={flashRef}
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-0"
-        style={{ background: 'radial-gradient(ellipse at 50% 45%, #FFF6EC 0%, #FFD9C0 60%, #FF9C75 100%)' }}
+        style={{
+          background: 'radial-gradient(ellipse at 50% 45%, #FFF6EC 0%, #FFD9C0 60%, #FF9C75 100%)',
+        }}
       />
 
       <div ref={hudRef} className="absolute inset-0 pointer-events-none">

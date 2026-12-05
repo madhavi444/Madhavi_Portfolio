@@ -1,37 +1,33 @@
-// Made by Aitezaz Sikandar - https://aitezazdev.vercel.app
-
 export const site = {
-  name: 'Aitezaz Sikandar',
-  firstName: 'Aitezaz',
-  lastName: 'Sikandar',
-  handle: 'aitezazdev',
-  brand: 'aitezaz.dev',
-  email: 'aitezazsikandar@gmail.com',
-  location: 'Pakistan',
-  timeZone: 'Asia/Karachi',
-  timeZoneLabel: 'PKT',
-  url: 'https://aitezazdev.vercel.app',
-  tagline: 'Full-stack engineer building fast, scalable, and reliable web applications.',
+  name: 'Madhavi Kshirsagar',
+  firstName: 'Madhavi',
+  lastName: 'Kshirsagar',
+  handle: 'madhavi444',
+  brand: 'madhavi.dev',
+  email: 'madhavikshirsagar444@gmail.com',
+  location: 'Maharashtra, India',
+  timeZone: 'Asia/Kolkata',
+  timeZoneLabel: 'IST',
+  url: 'https://madhavikshirsagar.vercel.app',
+  tagline: 'Full-stack developer building user-friendly web and mobile applications.',
   roles: [
-    'Full-Stack Engineer',
-    'React & Next.js Engineer',
-    'MERN Stack Developer',
-    'Open to Work Worldwide',
+    'Full Stack Developer',
+    'Java Developer',
+    'React & React Native Developer',
+    'Open to Work',
   ],
 } as const;
 
-export type SocialKey = 'github' | 'linkedin' | 'instagram' | 'source';
+export type SocialKey = 'github' | 'linkedin' | 'source';
 
 export const socials: Record<SocialKey, { label: string; href: string }> = {
-  github: { label: 'GitHub', href: 'https://github.com/aitezazdev' },
-  linkedin: { label: 'LinkedIn', href: 'https://linkedin.com/in/aitezaz-sikandar' },
-  instagram: { label: 'Instagram', href: 'https://instagram.com/ur_zaz' },
-  source: { label: 'Source Code', href: 'https://github.com/aitezazdev/Portfolio' },
+  github: { label: 'GitHub', href: 'https://github.com/madhavi444' },
+  linkedin: { label: 'LinkedIn', href: 'https://linkedin.com/in/madhavikshirsagar' },
+  source: { label: 'Source Code', href: 'https://github.com/madhavi444' },
 };
 
 export const socialList: Array<{ label: string; href: string }> = [
   socials.linkedin,
-  socials.instagram,
   socials.github,
   socials.source,
 ];

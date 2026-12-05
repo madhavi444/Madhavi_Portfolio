@@ -23,7 +23,12 @@ const MagneticHamburgerButton: React.FC<MagneticHamburgerButtonProps> = ({ isOpe
   const rippleRef = useRef<HTMLSpanElement>(null);
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches)) return;
+    if (
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches ||
+        !window.matchMedia('(hover: hover)').matches)
+    )
+      return;
     const button = buttonRef.current;
     const ripple = rippleRef.current;
     if (!button || !ripple) return;
@@ -40,7 +45,13 @@ const MagneticHamburgerButton: React.FC<MagneticHamburgerButtonProps> = ({ isOpe
     const finalScale = (maxDistance * 2) / 100;
 
     gsap.set(ripple, { left: x, top: y, scale: 0, opacity: 1 });
-    gsap.to(ripple, { scale: finalScale, opacity: 1, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
+    gsap.to(ripple, {
+      scale: finalScale,
+      opacity: 1,
+      duration: 0.6,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    });
   };
 
   const handleButtonMouseLeave = () => {
@@ -54,7 +65,9 @@ const MagneticHamburgerButton: React.FC<MagneticHamburgerButtonProps> = ({ isOpe
     const el = buttonRef.current;
     if (!el) return;
 
-    const isTouch = window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches;
+    const isTouch =
+      window.matchMedia('(pointer: coarse)').matches ||
+      !window.matchMedia('(hover: hover)').matches;
     if (isTouch) return;
 
     const handleMouseMove = (e: MouseEvent) => {
@@ -130,19 +143,19 @@ const NavbarBrand: React.FC<NavbarBrandProps> = ({ logoRef, handleLinkClick }) =
           handleLinkClick('/#top');
         }}
         className="group flex items-center cursor-pointer select-none py-1 text-warm"
-        aria-label="Aitezaz Sikandar Home"
+        aria-label="Madhavi Kshirsagar Home"
       >
         <div className="transition-transform duration-500 ease-in-expo group-hover:rotate-[360deg] flex items-center justify-center">
           <Copyright className="w-[18px] h-[18px]" />
         </div>
         <div className="relative ms-2 flex items-center whitespace-nowrap text-warm text-lg font-sans tracking-wide font-medium leading-none">
-          <span>aitezaz</span>
-          <span className="relative inline-flex items-center overflow-hidden transition-all duration-500 ease-in-expo w-[32px] group-hover:w-[86px]">
+          <span>madhavi</span>
+          <span className="relative inline-flex items-center overflow-hidden transition-all duration-500 ease-in-expo w-[32px] group-hover:w-[108px]">
             <span className="transition-transform duration-500 ease-in-expo group-hover:-translate-x-full inline-block">
               dev
             </span>
             <span className="absolute left-0 ps-1.5 transition-transform duration-500 ease-in-expo translate-x-full group-hover:translate-x-0 inline-block">
-              sikandar
+              kshirsagar
             </span>
           </span>
         </div>
@@ -164,7 +177,12 @@ interface FullscreenMenuProps {
   links: LinkItem[];
 }
 
-const FullscreenMenu: React.FC<FullscreenMenuProps> = ({ isOpen, onClose, handleLinkClick, links }) => {
+const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
+  isOpen,
+  onClose,
+  handleLinkClick,
+  links,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -237,7 +255,9 @@ const FullscreenMenu: React.FC<FullscreenMenuProps> = ({ isOpen, onClose, handle
       if (containerRef.current) {
         containerRef.current.style.visibility = 'visible';
         containerRef.current.style.pointerEvents = 'auto';
-        containerRef.current.querySelector<HTMLElement>('nav a[href]')?.focus({ preventScroll: true });
+        containerRef.current
+          .querySelector<HTMLElement>('nav a[href]')
+          ?.focus({ preventScroll: true });
       }
 
       curveStateRef.current.cx = -100;
@@ -255,54 +275,82 @@ const FullscreenMenu: React.FC<FullscreenMenuProps> = ({ isOpen, onClose, handle
       const tl = gsap.timeline({ defaults: { force3D: true } });
       activeTimelineRef.current = tl;
 
-      tl.to(backdropRef.current, {
-        opacity: 1,
-        duration: 0.5,
-        ease: 'power2.out',
-      }, 0)
-        .to(menuRef.current, {
-          xPercent: 0,
-          x: 0,
-          duration: 0.8,
-          ease: 'menuEase',
-        }, 0)
-        .to(curveStateRef.current, {
-          cx: 100,
-          duration: 0.8,
-          ease: 'menuEase',
-          onUpdate: () => {
-            if (curvePath) {
-              curvePath.setAttribute(
-                'd',
-                `M100 0 L200 0 L200 100 L100 100 Q${curveStateRef.current.cx | 0} 50 100 0`
-              );
-            }
-          },
-        }, 0)
-        .to(lineTopRef.current, {
-          scaleX: 1,
-          duration: 0.6,
-          ease: 'menuEase',
-        }, 0.1)
-        .to(lineBotRef.current, {
-          scaleX: 1,
-          duration: 0.6,
-          ease: 'menuEase',
-        }, 0.15)
-        .to(metaRef.current, {
-          y: 0,
+      tl.to(
+        backdropRef.current,
+        {
           opacity: 1,
-          duration: 0.6,
-          ease: 'menuEase',
-        }, 0.25);
+          duration: 0.5,
+          ease: 'power2.out',
+        },
+        0,
+      )
+        .to(
+          menuRef.current,
+          {
+            xPercent: 0,
+            x: 0,
+            duration: 0.8,
+            ease: 'menuEase',
+          },
+          0,
+        )
+        .to(
+          curveStateRef.current,
+          {
+            cx: 100,
+            duration: 0.8,
+            ease: 'menuEase',
+            onUpdate: () => {
+              if (curvePath) {
+                curvePath.setAttribute(
+                  'd',
+                  `M100 0 L200 0 L200 100 L100 100 Q${curveStateRef.current.cx | 0} 50 100 0`,
+                );
+              }
+            },
+          },
+          0,
+        )
+        .to(
+          lineTopRef.current,
+          {
+            scaleX: 1,
+            duration: 0.6,
+            ease: 'menuEase',
+          },
+          0.1,
+        )
+        .to(
+          lineBotRef.current,
+          {
+            scaleX: 1,
+            duration: 0.6,
+            ease: 'menuEase',
+          },
+          0.15,
+        )
+        .to(
+          metaRef.current,
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: 'menuEase',
+          },
+          0.25,
+        );
 
       validLinks.forEach((link, i) => {
-        tl.to(link, {
-          x: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: 'menuEase',
-        }, 0.05 * i);
+        tl.to(
+          link,
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.8,
+            ease: 'menuEase',
+          },
+          0.05 * i,
+        );
       });
     } else {
       const tl = gsap.timeline({
@@ -318,59 +366,92 @@ const FullscreenMenu: React.FC<FullscreenMenuProps> = ({ isOpen, onClose, handle
       activeTimelineRef.current = tl;
 
       validLinks.forEach((link, i) => {
-        tl.to(link, {
-          x: 80,
-          opacity: 0,
-          duration: 0.4,
-          ease: 'power3.in',
-        }, 0.02 * i);
+        tl.to(
+          link,
+          {
+            x: 80,
+            opacity: 0,
+            duration: 0.4,
+            ease: 'power3.in',
+          },
+          0.02 * i,
+        );
       });
 
-      tl.to(menuRef.current, {
-        xPercent: 100,
-        x: 100,
-        duration: 0.8,
-        ease: 'menuEase',
-      }, 0.1)
-        .to(curveStateRef.current, {
-          cx: -100,
+      tl.to(
+        menuRef.current,
+        {
+          xPercent: 100,
+          x: 100,
           duration: 0.8,
           ease: 'menuEase',
-          onUpdate: () => {
-            if (curvePath) {
-              curvePath.setAttribute(
-                'd',
-                `M100 0 L200 0 L200 100 L100 100 Q${curveStateRef.current.cx | 0} 50 100 0`
-              );
-            }
+        },
+        0.1,
+      )
+        .to(
+          curveStateRef.current,
+          {
+            cx: -100,
+            duration: 0.8,
+            ease: 'menuEase',
+            onUpdate: () => {
+              if (curvePath) {
+                curvePath.setAttribute(
+                  'd',
+                  `M100 0 L200 0 L200 100 L100 100 Q${curveStateRef.current.cx | 0} 50 100 0`,
+                );
+              }
+            },
           },
-        }, 0.1)
-        .to(lineTopRef.current, {
-          scaleX: 0,
-          duration: 0.4,
-          ease: 'power3.in',
-        }, 0)
-        .to(lineBotRef.current, {
-          scaleX: 0,
-          duration: 0.4,
-          ease: 'power3.in',
-        }, 0)
-        .to(metaRef.current, {
-          y: 20,
-          opacity: 0,
-          duration: 0.3,
-          ease: 'power2.in',
-        }, 0)
-        .to(backdropRef.current, {
-          opacity: 0,
-          duration: 0.4,
-          ease: 'power2.inOut',
-        }, 0.2);
+          0.1,
+        )
+        .to(
+          lineTopRef.current,
+          {
+            scaleX: 0,
+            duration: 0.4,
+            ease: 'power3.in',
+          },
+          0,
+        )
+        .to(
+          lineBotRef.current,
+          {
+            scaleX: 0,
+            duration: 0.4,
+            ease: 'power3.in',
+          },
+          0,
+        )
+        .to(
+          metaRef.current,
+          {
+            y: 20,
+            opacity: 0,
+            duration: 0.3,
+            ease: 'power2.in',
+          },
+          0,
+        )
+        .to(
+          backdropRef.current,
+          {
+            opacity: 0,
+            duration: 0.4,
+            ease: 'power2.inOut',
+          },
+          0.2,
+        );
     }
   }, [isOpen]);
 
   const handleMagneticMouseMove = (e: React.MouseEvent<HTMLDivElement>, index: number) => {
-    if (typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches)) return;
+    if (
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches ||
+        !window.matchMedia('(hover: hover)').matches)
+    )
+      return;
     const el = magnetRefs.current[index];
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -380,7 +461,12 @@ const FullscreenMenu: React.FC<FullscreenMenuProps> = ({ isOpen, onClose, handle
   };
 
   const handleMagneticMouseLeave = (index: number) => {
-    if (typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || !window.matchMedia('(hover: hover)').matches)) return;
+    if (
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches ||
+        !window.matchMedia('(hover: hover)').matches)
+    )
+      return;
     const el = magnetRefs.current[index];
     if (!el) return;
     gsap.to(el, { x: 0, y: 0, duration: 0.65, ease: 'elastic.out(1, 0.35)' });
@@ -433,18 +519,27 @@ const FullscreenMenu: React.FC<FullscreenMenuProps> = ({ isOpen, onClose, handle
           />
 
           <div className="flex justify-between items-center px-8 sm:px-10 md:px-14 h-20 border-b border-elevated-dark">
-            <span className="text-gray-soft font-mono text-xs tracking-widest uppercase">Navigation</span>
+            <span className="text-gray-soft font-mono text-xs tracking-widest uppercase">
+              Navigation
+            </span>
           </div>
 
-          <nav aria-label="Main menu" className="absolute top-[80px] bottom-[170px] md:bottom-[100px] left-0 right-0 flex flex-col justify-center px-8 sm:px-10 md:px-14 gap-2 md:gap-3">
+          <nav
+            aria-label="Main menu"
+            className="absolute top-[80px] bottom-[170px] md:bottom-[100px] left-0 right-0 flex flex-col justify-center px-8 sm:px-10 md:px-14 gap-2 md:gap-3"
+          >
             {links.map((link, i) => (
               <div
                 key={link.href}
-                ref={(el) => { linkRowRefs.current[i] = el; }}
+                ref={(el) => {
+                  linkRowRefs.current[i] = el;
+                }}
                 className="overflow-hidden py-1.5 md:py-2"
               >
                 <div
-                  ref={(el) => { magnetRefs.current[i] = el; }}
+                  ref={(el) => {
+                    magnetRefs.current[i] = el;
+                  }}
                   onMouseMove={(e) => handleMagneticMouseMove(e, i)}
                   onMouseLeave={() => handleMagneticMouseLeave(i)}
                   className="inline-block"
@@ -477,7 +572,9 @@ const FullscreenMenu: React.FC<FullscreenMenuProps> = ({ isOpen, onClose, handle
             className="absolute bottom-0 left-0 right-0 h-[170px] md:h-[100px] px-8 sm:px-10 md:px-14 pt-6 pb-6 md:pb-10 flex flex-col md:flex-row gap-4 md:gap-0 justify-between items-start md:items-end"
           >
             <div className="space-y-1 text-left">
-              <p className="text-gray-soft font-mono text-xs uppercase tracking-widest mb-1.5">Get in Touch</p>
+              <p className="text-gray-soft font-mono text-xs uppercase tracking-widest mb-1.5">
+                Get in Touch
+              </p>
               <Magnetic strength={0.3}>
                 <a
                   href={`mailto:${site.email}`}
@@ -713,19 +810,21 @@ const Navbar: React.FC<NavbarProps> = ({ hamburgerOnly = false }) => {
               ref={linksContainerRef}
               className="flex gap-6 text-charcoal text-[15px] font-sans font-medium tracking-tight rounded-full border border-black/[0.06] bg-cream/55 backdrop-blur-xl backdrop-saturate-150 px-7 py-2.5 shadow-[0_8px_30px_-12px_rgba(17,16,14,0.25)]"
             >
-              {links.filter((l) => !l.menuOnly).map((link) => (
-                <AnimatedLink key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleLinkClick(link.href);
-                    }}
-                  >
-                    {link.name}
-                  </a>
-                </AnimatedLink>
-              ))}
+              {links
+                .filter((l) => !l.menuOnly)
+                .map((link) => (
+                  <AnimatedLink key={link.href}>
+                    <a
+                      href={link.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleLinkClick(link.href);
+                      }}
+                    >
+                      {link.name}
+                    </a>
+                  </AnimatedLink>
+                ))}
             </ul>
           </div>
         </nav>

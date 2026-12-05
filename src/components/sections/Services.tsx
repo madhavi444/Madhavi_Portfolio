@@ -11,66 +11,66 @@ const Services = () => {
 
   useEffect(() => {
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
-      const allSections = servicesRef.current.filter(Boolean) as HTMLDivElement[];
-      const pinOffset = 50;
-      allSections.forEach((section, index) => {
-        ScrollTrigger.create({
-          trigger: section,
-          start: `top ${pinOffset + index * 120}px`,
-          endTrigger: allSections[allSections.length - 1],
-          end: 'bottom bottom',
-          pin: true,
-          pinSpacing: false,
+    mm.add(
+      '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+      () => {
+        const allSections = servicesRef.current.filter(Boolean) as HTMLDivElement[];
+        const pinOffset = 50;
+        allSections.forEach((section, index) => {
+          ScrollTrigger.create({
+            trigger: section,
+            start: `top ${pinOffset + index * 120}px`,
+            endTrigger: allSections[allSections.length - 1],
+            end: 'bottom bottom',
+            pin: true,
+            pinSpacing: false,
+          });
         });
-      });
-    }, sectionRef);
+      },
+      sectionRef,
+    );
     return () => mm.revert();
   }, []);
 
-  const headingWords = [
-    { t: 'How' },
-    { t: 'I' },
-    { t: 'work', serif: true },
-  ];
+  const headingWords = [{ t: 'How' }, { t: 'I' }, { t: 'work', serif: true }];
   const descriptionText =
-    "I can take a project from an empty folder to a live website, and look after the frontend, the backend, the database and the deployment along the way.";
+    'I can take an idea from a blank screen to a working application, and look after the mobile app, the web interface, the backend and the database along the way.';
 
   const services = [
     {
       id: '01',
       title: 'Full Stack Development',
-      aside: 'From an empty folder to a live site.',
+      aside: 'From a blank screen to a working app.',
       description:
-        'I build the whole application myself. React or Next.js for what people see, Node and Express for the logic behind it, and MongoDB to hold the data. Logins and APIs are part of the job too.',
+        'I build the whole application. React and React Native for what people see, Spring Boot for the logic behind it, and MySQL to hold the data. Logins and REST APIs are part of the job too.',
       items: [
-        'MERN apps, start to finish',
-        'REST APIs and real-time with Socket.io',
-        'Login with JWT, refresh tokens and role-based access',
+        'Web and mobile apps, start to finish',
+        'Secure REST APIs with Spring Boot',
+        'User authentication, search, filtering and bookings',
       ],
     },
     {
       id: '02',
-      title: 'Frontend Engineering',
-      aside: 'Quick, and kind to small screens.',
+      title: 'Mobile & Frontend',
+      aside: 'Clean, and kind to small screens.',
       description:
-        'I make pages that feel quick and still work well on a small phone. I also think about the moments people forget, like an empty list, a slow connection, or someone using only a keyboard.',
+        'I make interfaces that are easy to use and still work well on a small phone. I like a clean layout, and I care about how an app feels for the person using it, not only whether it works.',
       items: [
-        'React, Next.js, Tailwind and GSAP',
-        'Optimistic updates, so clicks feel instant',
-        'Figma designs turned into working code',
+        'React Native apps for tenants and owners',
+        'React admin panels and dashboards',
+        'Responsive pages in HTML, CSS and JavaScript',
       ],
     },
     {
       id: '03',
-      title: 'Reliability & Performance',
-      aside: 'Built to keep going when something fails.',
+      title: 'Backend & Databases',
+      aside: 'Solid foundations underneath.',
       description:
-        "I care about apps staying up. If a service fails, there should be a backup plan. I add caching where it helps and set up deployment so it runs without me watching it.",
+        'I design the database first and build the logic on top of it. I write object-oriented Java, and I test my APIs before anyone else has to use them.',
       items: [
-        'Fallbacks and circuit breakers for flaky services',
-        'SEO and accessibility checks',
-        'Docker, GitHub Actions, Vercel and AWS EC2',
+        'Java, Spring Boot and ASP.NET',
+        'MySQL database design and management',
+        'API testing with Postman, version control with Git',
       ],
     },
   ];
@@ -83,14 +83,10 @@ const Services = () => {
     >
       <div className="max-w-7xl mx-auto">
         <div className="mb-10 md:mb-20">
-          <AnimatedHeading
-            words={headingWords}
-            className="text-[clamp(2.5rem,7vw,6.5rem)] mb-4"
-          />
+          <AnimatedHeading words={headingWords} className="text-[clamp(2.5rem,7vw,6.5rem)] mb-4" />
 
           <div className="grid md:grid-cols-12 gap-4 md:gap-8">
             <div className="md:col-start-6 md:col-span-7 flex flex-col md:flex-row gap-3 md:gap-10">
-
               <ScrollWordReveal
                 text={descriptionText}
                 offset={['start 0.95', 'end 0.65']}
@@ -111,16 +107,16 @@ const Services = () => {
               style={{ zIndex: index + 1 }}
             >
               <div className="grid md:grid-cols-12 gap-4 items-center pb-4 md:pb-0 md:h-14">
-                <h3
-                  className="font-display md:col-span-10 text-light font-semibold tracking-[-0.035em] text-2xl md:text-4xl lg:text-5xl leading-none"
-                  
-                >
+                <h3 className="font-display md:col-span-10 text-light font-semibold tracking-[-0.035em] text-2xl md:text-4xl lg:text-5xl leading-none">
                   {service.title}
                 </h3>
               </div>
 
               <div className="grid md:grid-cols-12 gap-4 md:gap-8 pt-4 md:pt-10">
-                <p aria-hidden="true" className="hidden md:block md:col-span-4 serif-accent text-accent text-3xl lg:text-[2.6rem] leading-[1.1] pr-6">
+                <p
+                  aria-hidden="true"
+                  className="hidden md:block md:col-span-4 serif-accent text-accent text-3xl lg:text-[2.6rem] leading-[1.1] pr-6"
+                >
                   {service.aside}
                 </p>
                 <div className="md:col-span-7 md:col-start-6 space-y-4 md:space-y-6">

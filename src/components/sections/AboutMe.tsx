@@ -4,7 +4,10 @@ import { useRef } from 'react';
 import { gsap, useGSAP } from '@/lib/gsap';
 import ScrollWordReveal from '@/components/ui/ScrollWordReveal';
 import AnimatedHeading from '@/components/ui/AnimateHeading';
-import MadhaviPortrait from '@/components/canvas/MadhaviPortrait';
+import Image from 'next/image';
+
+// Put your professional photo at: public/madhavi.jpg (portrait, at least 760x960)
+const PROFILE_PHOTO = '/madhavi.jpg';
 
 const CREDENTIALS = [
   {
@@ -18,7 +21,6 @@ const CREDENTIALS = [
     year: '2025',
     title: 'BE Computer Engineering',
     organization: 'Shri Chhatrapati Shivaji Maharaj College of Engineering, SPPU',
-    stat: '57.7%',
     type: 'Education',
   },
   {
@@ -46,6 +48,7 @@ const About = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
+  const cleanupRef = useRef<(() => void) | null>(null);
 
   useGSAP(
     () => {
@@ -67,6 +70,63 @@ const About = () => {
             },
           },
         );
+
+        // Photo: curtain reveal, zoom settle, light sweep, then gentle mouse parallax
+        const photo = sectionRef.current?.querySelector<HTMLElement>('.about-photo');
+        const photoImg = sectionRef.current?.querySelector<HTMLElement>('.about-photo-img');
+        const sheen = sectionRef.current?.querySelector<HTMLElement>('.about-photo-sheen');
+        const frame = sectionRef.current?.querySelector<HTMLElement>('.about-image-wrapper');
+        if (photo && photoImg) {
+          gsap.set(photoImg, { scale: 1.35 });
+          const photoTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: '.about-image-wrapper',
+              start: 'top 85%',
+              once: true,
+            },
+          });
+          photoTl
+            .fromTo(
+              photo,
+              { clipPath: 'inset(100% 0% 0% 0%)' },
+              { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power4.inOut' },
+              0.1,
+            )
+            .to(photoImg, { scale: 1.06, duration: 1.8, ease: 'power3.out' }, 0.1);
+          if (sheen) {
+            photoTl.fromTo(
+              sheen,
+              { xPercent: -120, opacity: 0.9 },
+              { xPercent: 120, opacity: 0, duration: 1.1, ease: 'power2.inOut' },
+              1.0,
+            );
+          }
+
+          if (frame && window.matchMedia('(hover: hover)').matches) {
+            const moveX = gsap.quickTo(photoImg, 'x', { duration: 0.6, ease: 'power3.out' });
+            const moveY = gsap.quickTo(photoImg, 'y', { duration: 0.6, ease: 'power3.out' });
+            const onMove = (e: MouseEvent) => {
+              const r = frame.getBoundingClientRect();
+              moveX(((e.clientX - r.left) / r.width - 0.5) * -16);
+              moveY(((e.clientY - r.top) / r.height - 0.5) * -16);
+            };
+            const onLeave = () => {
+              moveX(0);
+              moveY(0);
+            };
+            frame.addEventListener('mousemove', onMove);
+            frame.addEventListener('mouseleave', onLeave);
+            const cleanupParallax = () => {
+              frame.removeEventListener('mousemove', onMove);
+              frame.removeEventListener('mouseleave', onLeave);
+            };
+            const prev = cleanupRef.current;
+            cleanupRef.current = () => {
+              prev?.();
+              cleanupParallax();
+            };
+          }
+        }
 
         const rows = gsap.utils.toArray<HTMLElement>('.cred-row');
         rows.forEach((row, i) => {
@@ -177,7 +237,11 @@ const About = () => {
           });
         }
       });
-      return () => mm.revert();
+      return () => {
+        cleanupRef.current?.();
+        cleanupRef.current = null;
+        mm.revert();
+      };
     },
     { scope: sectionRef },
   );
@@ -205,7 +269,19 @@ const About = () => {
           <div className="grid grid-cols-12 gap-6 md:gap-8 pb-16 md:pb-24 items-center">
             <div className="col-span-12 md:col-span-5 lg:col-span-5 flex items-center justify-center">
               <div className="about-image-wrapper relative group w-full max-w-[350px] md:max-w-[380px] aspect-[4/5] md:aspect-auto md:h-[480px] bg-elevated-dark rounded-2xl overflow-hidden border border-border-subtler shadow-2xl">
-                <MadhaviPortrait />
+                <div className="about-photo absolute inset-0">
+                  <Image
+                    src={PROFILE_PHOTO}
+                    alt="Madhavi Kshirsagar - professional photo"
+                    fill
+                    sizes="(max-width: 768px) 350px, 380px"
+                    className="about-photo-img object-cover object-top"
+                  />
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="about-photo-sheen pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent opacity-0"
+                />
               </div>
             </div>
 

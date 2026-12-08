@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useCallback } from 'react';
-import Image from 'next/image';
 import { Link } from 'next-transition-router';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { useRouter } from 'next/navigation';
@@ -30,8 +29,6 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
       mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
         const cards = cardRefs.current.filter((card): card is HTMLAnchorElement => card !== null);
         cards.forEach((card) => {
-          const imgWrap = card.querySelector('.mc-img-wrap');
-          const img = card.querySelector('.mc-img');
           const num = card.querySelector('.mc-num');
           const tags = card.querySelectorAll('.mc-tag');
           const title = card.querySelector('.mc-title');
@@ -39,8 +36,6 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
           const desc = card.querySelector('.mc-desc');
 
           gsap.set(card, { opacity: 0, y: 52 });
-          if (imgWrap) gsap.set(imgWrap, { clipPath: 'inset(100% 0 0 0 round 14px)' });
-          if (img) gsap.set(img, { scale: 1.12 });
           if (num) gsap.set(num, { opacity: 0, y: 16 });
           if (tags.length) gsap.set(tags, { opacity: 0, y: 12 });
           if (title) gsap.set(title, { opacity: 0, y: 22 });
@@ -52,38 +47,24 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
           });
 
           tl.to(card, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }, 0);
-          if (imgWrap) {
-            tl.to(
-              imgWrap,
-              {
-                clipPath: 'inset(0% 0 0 0 round 14px)',
-                duration: 0.9,
-                ease: 'power4.inOut',
-              },
-              0.1,
-            );
-          }
-          if (img) {
-            tl.to(img, { scale: 1, duration: 1.1, ease: 'power3.out' }, 0.1);
-          }
           if (num) {
-            tl.to(num, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.42);
+            tl.to(num, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.2);
+          }
+          if (title) {
+            tl.to(title, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 0.3);
+          }
+          if (desc) {
+            tl.to(desc, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.4);
           }
           if (tags.length) {
             tl.to(
               tags,
               { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.07 },
-              0.55,
+              0.5,
             );
           }
-          if (title) {
-            tl.to(title, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 0.62);
-          }
-          if (desc) {
-            tl.to(desc, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.72);
-          }
           if (cta) {
-            tl.to(cta, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.78);
+            tl.to(cta, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.5);
           }
         });
       });
@@ -105,38 +86,7 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
 
       <div className="flex flex-col gap-6 px-4 pb-6">
         {projects.map((project, index) => {
-          const featured = true;
           const num = String(index + 1).padStart(2, '0');
-          const tags = (
-            <div className="flex flex-wrap gap-1.5 overflow-hidden" style={{ height: 28 }}>
-              {project.tech.slice(0, featured ? 3 : 2).map((t) => (
-                <span
-                  key={t}
-                  className="mc-tag shrink-0 font-mono uppercase tracking-widest px-2.5 py-1 rounded-full"
-                  style={{
-                    fontSize: 11,
-                    background: 'rgba(255,255,255,0.08)',
-                    color: 'rgba(255,255,255,0.85)',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                  }}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          );
-          const arrow = (
-            <span
-              className="mc-cta reveal-hide flex shrink-0 items-center justify-center w-9 h-9 rounded-full text-ink text-sm"
-              style={{
-                background: 'var(--color-accent)',
-                boxShadow: '0 0 16px rgba(255, 77, 46, 0.3)',
-              }}
-              aria-hidden="true"
-            >
-              →
-            </span>
-          );
           return (
             <Link
               key={project.id}
@@ -159,92 +109,51 @@ function MobileSnapProjects({ projects, router }: MobileSnapProjectsProps) {
                 boxShadow: '0 -10px 30px rgba(0,0,0,0.28)',
               }}
             >
-              {featured ? (
-                <>
-                  <div className="p-3 pb-0">
-                    <div
-                      className="mc-img-wrap reveal-clip relative overflow-hidden rounded-2xl"
-                      style={{ aspectRatio: '16 / 10' }}
-                    >
-                      <Image
-                        src={project.hoverImage || project.images[0]}
-                        alt={project.title}
-                        fill
-                        sizes="(max-width: 767px) calc(100vw - 32px)"
-                        className="mc-img object-cover object-top"
-                        style={{ filter: 'brightness(0.94)' }}
-                      />
-                      <div
-                        className="absolute inset-0 pointer-events-none"
-                        style={{
-                          boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)',
-                          borderRadius: 16,
-                        }}
-                      />
-                      <span className="mc-num absolute left-3 top-3 font-mono text-[11px] tracking-widest px-2.5 py-1 rounded-full bg-black/60 text-white/90 backdrop-blur-sm">
-                        {num}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="px-5 pt-4 pb-5 text-left">
-                    <div className="flex items-start justify-between gap-4 mb-2">
-                      <h3
-                        className="mc-title font-semibold leading-[1.05] text-white"
-                        style={{
-                          fontSize: 'clamp(1.3rem, 5.5vw, 1.9rem)',
-                          letterSpacing: '-0.025em',
-                        }}
-                      >
-                        {project.title}
-                      </h3>
-                      {arrow}
-                    </div>
-                    <p className="mc-desc text-[13.5px] leading-relaxed text-white/65 line-clamp-3 mb-3">
-                      {project.description}
-                    </p>
-                    {tags}
-                  </div>
-                </>
-              ) : (
-                <div className="flex items-center gap-3.5 p-3">
-                  <div
-                    className="mc-img-wrap reveal-clip relative shrink-0 overflow-hidden rounded-xl"
-                    style={{ width: 104, height: 78 }}
+              <div className="p-5 text-left">
+                <span className="mc-num block font-mono text-[11px] tracking-widest text-white/55 mb-2">
+                  {num}
+                </span>
+                <div className="flex items-start justify-between gap-4 mb-2">
+                  <h3
+                    className="mc-title font-semibold leading-[1.05] text-white"
+                    style={{
+                      fontSize: 'clamp(1.3rem, 5.5vw, 1.9rem)',
+                      letterSpacing: '-0.025em',
+                    }}
                   >
-                    <Image
-                      src={project.hoverImage || project.images[0]}
-                      alt={project.title}
-                      fill
-                      sizes="104px"
-                      className="mc-img object-cover object-top"
-                      style={{ filter: 'brightness(0.94)' }}
-                    />
-                    <div
-                      className="absolute inset-0 pointer-events-none"
+                    {project.title}
+                  </h3>
+                  <span
+                    className="mc-cta reveal-hide flex shrink-0 items-center justify-center w-9 h-9 rounded-full text-ink text-sm"
+                    style={{
+                      background: 'var(--color-accent)',
+                      boxShadow: '0 0 16px rgba(255, 77, 46, 0.3)',
+                    }}
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
+                </div>
+                <p className="mc-desc text-[13.5px] leading-relaxed text-white/65 line-clamp-3 mb-3">
+                  {project.description}
+                </p>
+                <div className="flex flex-wrap gap-1.5 overflow-hidden" style={{ height: 28 }}>
+                  {project.tech.slice(0, 3).map((t) => (
+                    <span
+                      key={t}
+                      className="mc-tag shrink-0 font-mono uppercase tracking-widest px-2.5 py-1 rounded-full"
                       style={{
-                        boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)',
-                        borderRadius: 12,
-                      }}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1 text-left">
-                    <span className="mc-num block font-mono text-[11px] tracking-widest text-white/55 mb-1">
-                      {num}
-                    </span>
-                    <h3
-                      className="mc-title font-semibold leading-[1.1] text-white mb-2"
-                      style={{
-                        fontSize: 'clamp(1.05rem, 4.6vw, 1.3rem)',
-                        letterSpacing: '-0.02em',
+                        fontSize: 11,
+                        background: 'rgba(255,255,255,0.08)',
+                        color: 'rgba(255,255,255,0.85)',
+                        border: '1px solid rgba(255,255,255,0.15)',
                       }}
                     >
-                      {project.title}
-                    </h3>
-                    {tags}
-                  </div>
-                  {arrow}
+                      {t}
+                    </span>
+                  ))}
                 </div>
-              )}
+              </div>
             </Link>
           );
         })}

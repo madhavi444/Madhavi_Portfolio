@@ -11,6 +11,8 @@ const MIN_DISPLAY_MS = 2200;
 const HARD_CAP_MS = 5200;
 const QUICK_MIN_MS = 450;
 const QUICK_CAP_MS = 1500;
+// Set once the preloader has played, so reloads in the same tab skip it.
+const SEEN_KEY = 'preloader-seen-session';
 
 interface Props {
   onReveal?: () => void;
@@ -62,6 +64,7 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
   const glowRef = useRef<HTMLDivElement>(null);
 
   const [soundOn, setSoundOn] = useState(false);
+  const [skip, setSkip] = useState(false);
 
   const onRevealRef = useRef(onReveal);
   onRevealRef.current = onReveal;
@@ -129,6 +132,21 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
   };
 
   useEffect(() => {
+    // Already played in this tab (e.g. page reload): skip the preloader entirely.
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(SEEN_KEY) === '1';
+    } catch {}
+    if (seen) {
+      document.documentElement.classList.remove('pl');
+      revealedRef.current = true;
+      doneRef.current = true;
+      setSkip(true);
+      onRevealRef.current?.();
+      onCompleteRef.current?.();
+      return;
+    }
+
     const root = rootRef.current;
     const cv = canvasRef.current;
     if (!root || !cv) {
@@ -384,6 +402,9 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
       try {
         localStorage.setItem('preloader-seen-at', String(Date.now()));
       } catch {}
+      try {
+        sessionStorage.setItem(SEEN_KEY, '1');
+      } catch {}
       onRevealRef.current?.();
     };
     const finish = () => {
@@ -582,6 +603,8 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
       </div>
     </div>
   );
+
+  if (skip) return null;
 
   return (
     <div

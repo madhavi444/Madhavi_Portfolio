@@ -186,8 +186,9 @@ export default function ProjectDetails({ project }: { project: Project }) {
           </ul>
         </div>
 
+        {/* Gallery is hidden on mobile (below md / 768px) */}
         {project.images && project.images.length > 1 && (
-          <div className="flex flex-col gap-6 sm:gap-10 md:gap-16 mb-14 sm:mb-18 md:mb-28">
+          <div className="hidden md:flex flex-col gap-6 sm:gap-10 md:gap-16 mb-14 sm:mb-18 md:mb-28">
             <div className="mb-1">
               <p className="font-mono text-xs uppercase tracking-widest text-warm-light">Gallery</p>
             </div>
